@@ -1,0 +1,172 @@
+import React, { useState, useRef } from "react";
+import { useNavigate } from "react-router-dom";
+import "./StudentIncidentPage.css";
+
+export default function StudentIncidentPage() {
+  const [students, setStudents] = useState([
+    { name: "John Doe", id: "01", department: "BSIT", year: "III" }
+  ]);
+  const [showAddModal, setShowAddModal] = useState(false);
+  const [showViewModal, setShowViewModal] = useState(false);
+  const [selectedStudent, setSelectedStudent] = useState(null);
+  const [filterOpen, setFilterOpen] = useState(false);
+  const fileInputRef = useRef(null);
+  const navigate = useNavigate(); // For navigation
+
+  const handleAddStudent = (e) => {
+    e.preventDefault();
+    const form = e.target;
+    const newStudent = {
+      name: form.name.value,
+      id: form.id.value,
+      department: form.department.value,
+      year: form.year.value
+    };
+    setStudents([...students, newStudent]);
+    setShowAddModal(false);
+  };
+
+  const handleBulkUpload = (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      alert(`File "${file.name}" uploaded! (Processing logic here)`);
+    }
+  };
+
+  const handleExport = () => {
+    const csv = [
+      ["Name", "ID", "Department", "Year"],
+      ...students.map(s => [s.name, s.id, s.department, s.year])
+    ]
+      .map(row => row.join(","))
+      .join("\n");
+
+    const blob = new Blob([csv], { type: "text/csv" });
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "students.csv";
+    a.click();
+  };
+
+  const handleDownloadTemplate = () => {
+    const csv = "Name,ID,Department,Year\n";
+    const blob = new Blob([csv], { type: "text/csv" });
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "template.csv";
+    a.click();
+  };
+
+  const goToIncidentPage = (student) => {
+    setSelectedStudent(student);
+    navigate("/incident", { state: { student } });
+  };
+
+  return (
+    <div className="dashboard-container">
+      {/* Header */}
+      <div className="dashboard-header-bar">
+        <h1 className="dashboard-title">Student Management</h1>
+        <div className="user-account">
+          <img src="/RCCLOGO.png" alt="Rcc Logo" className="account-logo" />
+          <span className="account-name">OSA</span>
+          <span className="dropdown-icon">▾</span>
+        </div>
+      </div>
+
+      {/* Search + Buttons */}
+      <div className="top-bar">
+        <div className="search-box">
+          <input type="text" placeholder="Search..." />
+          <button className="search-btn">Search</button>
+        </div>
+        <div className="top-buttons">
+          <button className="btn add" onClick={() => setShowAddModal(true)}>+ Add</button>
+          <button className="btn bulk" onClick={() => fileInputRef.current.click()}>Bulk Upload</button>
+          <input type="file" ref={fileInputRef} style={{ display: "none" }} onChange={handleBulkUpload} />
+          <button className="btn export" onClick={handleExport}>Export</button>
+          <button className="btn filter" onClick={() => setFilterOpen(!filterOpen)}>Filter</button>
+          {filterOpen && <div className="filter-dropdown">Filter options here...</div>}
+        </div>
+      </div>
+
+      {/* Table */}
+      <table className="student-table">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>ID</th>
+            <th>Department</th>
+            <th>Year</th>
+            <th>Action</th>
+            <th>Incident</th>
+          </tr>
+        </thead>
+        <tbody>
+          {students.map((s, idx) => (
+            <tr key={idx}>
+              <td>{s.name}</td>
+              <td>{s.id}</td>
+              <td>{s.department}</td>
+              <td>{s.year}</td>
+              <td>
+                <button
+                  className="btn view"
+                  onClick={() => { setSelectedStudent(s); setShowViewModal(true); }}
+                >
+                  View
+                </button>
+              </td>
+              <td>
+                <button
+                  className="btn configure"
+                  onClick={() => goToIncidentPage(s)}
+                >
+                  Configure
+                </button>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+
+      {/* Download Template Button */}
+      <div className="download-template">
+        <button onClick={handleDownloadTemplate}>Download Template</button>
+      </div>
+
+      {/* Add Modal */}
+      {showAddModal && (
+        <div className="modal">
+          <div className="modal-content">
+            <h3>Add Student</h3>
+            <form onSubmit={handleAddStudent}>
+              <input name="name" placeholder="Name" required />
+              <input name="id" placeholder="ID" required />
+              <input name="department" placeholder="Department" required />
+              <input name="year" placeholder="Year" required />
+              <button type="submit">Save</button>
+              <button type="button" onClick={() => setShowAddModal(false)}>Cancel</button>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* View Modal */}
+      {showViewModal && selectedStudent && (
+        <div className="modal">
+          <div className="modal-content">
+            <h3>Student Details</h3>
+            <p><b>Name:</b> {selectedStudent.name}</p>
+            <p><b>ID:</b> {selectedStudent.id}</p>
+            <p><b>Department:</b> {selectedStudent.department}</p>
+            <p><b>Year:</b> {selectedStudent.year}</p>
+            <button onClick={() => setShowViewModal(false)}>Close</button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
