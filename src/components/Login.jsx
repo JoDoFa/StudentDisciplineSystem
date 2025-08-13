@@ -13,16 +13,39 @@ export default function Login({ onLogin }) {
       alert("Please enter email and password.");
       return;
     }
-    onLogin({ email });
-    // navigate to dashboard route
-    navigate("/dashboard", { replace: true });
+
+    // Call PHP backend for authentication
+    fetch("http://localhost/StudentDisciplineSystem-main/StudentDisciplineSystem-main/backend/login.php", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ email, password })
+    })
+      .then((res) => res.json())
+      .then((data) => {
+        if (data.success) {
+          onLogin({ email });
+          navigate("/dashboard", { replace: true });
+        } else {
+          alert(data.message);
+        }
+      })
+      .catch((err) => {
+        console.error(err);
+        alert("Error connecting to server");
+      });
   }
 
   return (
     <div className="login-page" role="main" aria-label="Login page">
       <div className="login-card" role="form" aria-labelledby="login-title">
         <div className="login-left">
-          <img src="/RCCLOGO.png" alt="RCC Student Discipline System logo" className="login-logo" />
+          <img
+            src="/RCCLOGO.png"
+            alt="RCC Student Discipline System logo"
+            className="login-logo"
+          />
           <div className="login-title-block">
             <h1 className="login-title">STUDENT</h1>
             <h1 className="login-title">DISCIPLINE</h1>
@@ -31,13 +54,33 @@ export default function Login({ onLogin }) {
         </div>
         <div className="login-right">
           <form onSubmit={handleSubmit} className="login-form">
-            <label className="input-label" htmlFor="email">Email</label>
-            <input id="email" className="text-input" type="email" placeholder="johndoe@gmail.com"
-              value={email} onChange={(e) => setEmail(e.target.value)} required />
-            <label className="input-label" htmlFor="password">Password</label>
-            <input id="password" className="text-input" type="password" placeholder="********"
-              value={password} onChange={(e) => setPassword(e.target.value)} required />
-            <button className="login-btn" type="submit">Login</button>
+            <label className="input-label" htmlFor="email">
+              Email
+            </label>
+            <input
+              id="email"
+              className="text-input"
+              type="email"
+              placeholder="johndoe@gmail.com"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+            />
+            <label className="input-label" htmlFor="password">
+              Password
+            </label>
+            <input
+              id="password"
+              className="text-input"
+              type="password"
+              placeholder="********"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+            />
+            <button className="login-btn" type="submit">
+              Login
+            </button>
           </form>
         </div>
       </div>

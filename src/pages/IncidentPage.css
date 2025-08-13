@@ -133,3 +133,32 @@
   cursor: pointer;
   border-radius: 5px;
 }
+
+.bulk-upload,
+.export-btn,
+.download-btn {
+  height: 38px;
+  background-color: #5D3C16; /* Updated color */
+  color: white;
+  border: none;
+  padding: 0 14px;
+  cursor: pointer;
+  border-radius: 5px;
+  box-shadow: 0 5px 5px rgba(0, 0, 0, 0.2); /* Drop shadow y=5, blur=5 */
+}
+
+.download-template {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 15px;
+}
+
+.download-template button {
+  background-color: #5D3C16; /* Updated color */
+  color: white;
+  border: none;
+  padding: 6px 12px;
+  cursor: pointer;
+  border-radius: 5px;
+  box-shadow: 0 5px 5px rgba(0, 0, 0, 0.2); /* Drop shadow y=5, blur=5 */
+}

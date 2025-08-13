@@ -2,7 +2,7 @@
 
 .violation-container {
     padding: 2rem;
-    background-color: #f5f2ed;
+    background-color: none;
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
     min-height: 100vh;
   }
@@ -18,7 +18,7 @@
   .violation-header h2 {
     margin: 0;
     font-size: 1.75rem;
-    color: #333;
+    color: #5D3C16;
   }
   
   .violation-controls {
@@ -45,7 +45,7 @@
   }
   
   .primary {
-    background-color: #6b400f;
+    background-color: #5D3C16;
     color: #fff;
   }
   
@@ -93,7 +93,7 @@
   }
   
   .violation-table th {
-    background-color: #f0e6d2;
+    background-color: #5D3C16;
     color: #333;
     font-weight: 600;
   }
@@ -128,3 +128,22 @@
     text-align: right;
   }
   
+  /* Buttons: Add, Bulk Upload, Export */
+.btn.primary,
+.btn.secondary {
+  background-color: #5D3C16;
+  color: white;
+  border: none;
+}
+
+.btn.primary:hover,
+.btn.secondary:hover {
+  background-color: #4a3012;
+}
+
+/* Table header text color */
+.violation-table thead th {
+  color: white;
+  background-color: #5D3C16; /* Optional: match header background */
+  padding: 10px;
+}

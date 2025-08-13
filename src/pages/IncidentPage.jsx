@@ -2,6 +2,42 @@ import React from "react";
 import "./IncidentPage.css";
 
 function IncidentPage() {
+  // Bulk Upload
+  const handleBulkUpload = (event) => {
+    const file = event.target.files[0];
+    if (file) {
+      alert(`File "${file.name}" uploaded! (Processing logic here)`);
+    }
+  };
+
+  // Export Table Data
+  const handleExport = () => {
+    const tableData = [
+      ["ID", "Name", "Dept.", "Year", "Section", "Violation"],
+      ["01", "John Doe", "BSIT", "III", "", "No Uniform"],
+    ]
+      .map((row) => row.join(","))
+      .join("\n");
+
+    const blob = new Blob([tableData], { type: "text/csv" });
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "incident_records.csv";
+    a.click();
+  };
+
+  // Download Template
+  const handleDownloadTemplate = () => {
+    const csv = "ID,Name,Dept.,Year,Section,Violation\n";
+    const blob = new Blob([csv], { type: "text/csv" });
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "incident_template.csv";
+    a.click();
+  };
+
   return (
     <div className="incident-container">
       {/* Header */}
@@ -65,9 +101,21 @@ function IncidentPage() {
       {/* Table Header Controls */}
       <div className="table-controls">
         <input type="text" placeholder="Search..." />
-        <button className="bulk-upload">Bulk Upload</button>
-        <button className="export-btn">Export</button>
-        <button className="download-btn">Download Template</button>
+        <button
+          className="bulk-upload"
+          onClick={() => document.getElementById("bulkUploadInput").click()}
+        >
+          Bulk Upload
+        </button>
+        <input
+          type="file"
+          id="bulkUploadInput"
+          style={{ display: "none" }}
+          onChange={handleBulkUpload}
+        />
+        <button className="export-btn" onClick={handleExport}>
+          Export
+        </button>
       </div>
 
       {/* Data Table */}
@@ -92,7 +140,9 @@ function IncidentPage() {
             <td>III</td>
             <td></td>
             <td>No Uniform</td>
-            <td><button className="view-btn">View</button></td>
+            <td>
+              <button className="view-btn">View</button>
+            </td>
             <td>
               <button className="edit-btn">✎</button>
               <button className="delete-btn">🗑</button>
@@ -100,6 +150,11 @@ function IncidentPage() {
           </tr>
         </tbody>
       </table>
+
+      {/* Download Template at Bottom Right */}
+      <div className="download-template">
+        <button onClick={handleDownloadTemplate}>Download Template</button>
+      </div>
     </div>
   );
 }

@@ -10,20 +10,26 @@ export default function StudentIncidentPage() {
   const [showViewModal, setShowViewModal] = useState(false);
   const [selectedStudent, setSelectedStudent] = useState(null);
   const [filterOpen, setFilterOpen] = useState(false);
+  const [selectedLevel, setSelectedLevel] = useState(""); // NEW STATE
   const fileInputRef = useRef(null);
-  const navigate = useNavigate(); // For navigation
+  const navigate = useNavigate();
 
   const handleAddStudent = (e) => {
     e.preventDefault();
     const form = e.target;
     const newStudent = {
       name: form.name.value,
+      email: form.email.value,
       id: form.id.value,
-      department: form.department.value,
-      year: form.year.value
+      department: form.department?.value || "",
+      year: form.year?.value || "",
+      grade: form.grade?.value || "",
+      section: form.section?.value || "",
+      strand: form.strand?.value || ""
     };
     setStudents([...students, newStudent]);
     setShowAddModal(false);
+    setSelectedLevel("");
   };
 
   const handleBulkUpload = (e) => {
@@ -36,9 +42,9 @@ export default function StudentIncidentPage() {
   const handleExport = () => {
     const csv = [
       ["Name", "ID", "Department", "Year"],
-      ...students.map(s => [s.name, s.id, s.department, s.year])
+      ...students.map((s) => [s.name, s.id, s.department, s.year])
     ]
-      .map(row => row.join(","))
+      .map((row) => row.join(","))
       .join("\n");
 
     const blob = new Blob([csv], { type: "text/csv" });
@@ -83,12 +89,33 @@ export default function StudentIncidentPage() {
           <button className="search-btn">Search</button>
         </div>
         <div className="top-buttons">
-          <button className="btn add" onClick={() => setShowAddModal(true)}>+ Add</button>
-          <button className="btn bulk" onClick={() => fileInputRef.current.click()}>Bulk Upload</button>
-          <input type="file" ref={fileInputRef} style={{ display: "none" }} onChange={handleBulkUpload} />
-          <button className="btn export" onClick={handleExport}>Export</button>
-          <button className="btn filter" onClick={() => setFilterOpen(!filterOpen)}>Filter</button>
-          {filterOpen && <div className="filter-dropdown">Filter options here...</div>}
+          <button className="btn add" onClick={() => setShowAddModal(true)}>
+            + Add
+          </button>
+          <button
+            className="btn bulk"
+            onClick={() => fileInputRef.current.click()}
+          >
+            Bulk Upload
+          </button>
+          <input
+            type="file"
+            ref={fileInputRef}
+            style={{ display: "none" }}
+            onChange={handleBulkUpload}
+          />
+          <button className="btn export" onClick={handleExport}>
+            Export
+          </button>
+          <button
+            className="btn filter"
+            onClick={() => setFilterOpen(!filterOpen)}
+          >
+            Filter
+          </button>
+          {filterOpen && (
+            <div className="filter-dropdown">Filter options here...</div>
+          )}
         </div>
       </div>
 
@@ -114,7 +141,10 @@ export default function StudentIncidentPage() {
               <td>
                 <button
                   className="btn view"
-                  onClick={() => { setSelectedStudent(s); setShowViewModal(true); }}
+                  onClick={() => {
+                    setSelectedStudent(s);
+                    setShowViewModal(true);
+                  }}
                 >
                   View
                 </button>
@@ -143,12 +173,129 @@ export default function StudentIncidentPage() {
           <div className="modal-content">
             <h3>Add Student</h3>
             <form onSubmit={handleAddStudent}>
-              <input name="name" placeholder="Name" required />
-              <input name="id" placeholder="ID" required />
-              <input name="department" placeholder="Department" required />
-              <input name="year" placeholder="Year" required />
-              <button type="submit">Save</button>
-              <button type="button" onClick={() => setShowAddModal(false)}>Cancel</button>
+              <label>
+                Name<span style={{ color: "red" }}>*</span>
+              </label>
+              <input name="name" required />
+
+              <label>
+                Email<span style={{ color: "red" }}>*</span>
+              </label>
+              <input name="email" type="email" required />
+
+              {/* Radio Buttons */}
+              <div className="radio-group">
+                <label>
+                  <input
+                    type="radio"
+                    name="level"
+                    value="junior"
+                    checked={selectedLevel === "junior"}
+                    onChange={(e) => setSelectedLevel(e.target.value)}
+                    required
+                  />
+                  Junior High School
+                </label>
+                <label>
+                  <input
+                    type="radio"
+                    name="level"
+                    value="senior"
+                    checked={selectedLevel === "senior"}
+                    onChange={(e) => setSelectedLevel(e.target.value)}
+                  />
+                  Senior High School
+                </label>
+                <label>
+                  <input
+                    type="radio"
+                    name="level"
+                    value="college"
+                    checked={selectedLevel === "college"}
+                    onChange={(e) => setSelectedLevel(e.target.value)}
+                  />
+                  College
+                </label>
+              </div>
+
+              {/* Conditional Fields */}
+              {selectedLevel === "junior" && (
+                <>
+                  <label>ID<span style={{ color: "red" }}>*</span></label>
+                  <input name="id" required />
+
+                  <label>Grade<span style={{ color: "red" }}>*</span></label>
+                  <select name="grade" required>
+                    <option value="">Select Grade</option>
+                    <option value="7">Grade 7</option>
+                    <option value="8">Grade 8</option>
+                    <option value="9">Grade 9</option>
+                    <option value="10">Grade 10</option>
+                  </select>
+
+                  <label>Section<span style={{ color: "red" }}>*</span></label>
+                  <select name="section" required>
+                    <option value="">Select Section</option>
+                    <option value="A">A</option>
+                    <option value="B">B</option>
+                  </select>
+                </>
+              )}
+
+              {selectedLevel === "senior" && (
+                <>
+                  <label>ID<span style={{ color: "red" }}>*</span></label>
+                  <input name="id" required />
+
+                  <label>Grade<span style={{ color: "red" }}>*</span></label>
+                  <select name="grade" required>
+                    <option value="">Select Grade</option>
+                    <option value="11">Grade 11</option>
+                    <option value="12">Grade 12</option>
+                  </select>
+
+                  <label>Section<span style={{ color: "red" }}>*</span></label>
+                  <select name="section" required>
+                    <option value="">Select Section</option>
+                    <option value="A">A</option>
+                    <option value="B">B</option>
+                  </select>
+
+                  <label>Strand<span style={{ color: "red" }}>*</span></label>
+                  <input name="strand" required />
+                </>
+              )}
+
+              {selectedLevel === "college" && (
+                <>
+                  <label>ID<span style={{ color: "red" }}>*</span></label>
+                  <input name="id" required />
+
+                  <label>Department<span style={{ color: "red" }}>*</span></label>
+                  <select name="department" required>
+                    <option value="">Select Department</option>
+                    <option value="BSIT">BSIT</option>
+                    <option value="BSED">BSED</option>
+                  </select>
+
+                  <label>Year<span style={{ color: "red" }}>*</span></label>
+                  <select name="year" required>
+                    <option value="">Select Year</option>
+                    <option value="I">I</option>
+                    <option value="II">II</option>
+                    <option value="III">III</option>
+                    <option value="IV">IV</option>
+                  </select>
+                </>
+              )}
+
+              {/* Buttons */}
+              <div className="button-row">
+                <button type="button" onClick={() => setShowAddModal(false)}>
+                  Cancel
+                </button>
+                <button type="submit">Add</button>
+              </div>
             </form>
           </div>
         </div>
@@ -163,7 +310,11 @@ export default function StudentIncidentPage() {
             <p><b>ID:</b> {selectedStudent.id}</p>
             <p><b>Department:</b> {selectedStudent.department}</p>
             <p><b>Year:</b> {selectedStudent.year}</p>
-            <button onClick={() => setShowViewModal(false)}>Close</button>
+            <div className="modal-actions">
+              <button className="btn close" onClick={() => setShowViewModal(false)}>
+                Close
+              </button>
+            </div>
           </div>
         </div>
       )}
