@@ -1,18 +1,39 @@
-import React, { useState, useRef } from "react";
+import React, { useState, useRef, useMemo, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import "./StudentIncidentPage.css";
 
 export default function StudentIncidentPage() {
   const [students, setStudents] = useState([
-    { name: "John Doe", id: "01", department: "BSIT", year: "III" }
+    { name: "John Doe", id: "01", department: "BSIT", year: "III" },
+    { name: "Jane Smith", id: "02", department: "BSED", year: "II" },
+    { name: "Alice Brown", id: "03", department: "BSIT", year: "I" }
   ]);
+
+  const [searchTerm, setSearchTerm] = useState(""); // Search input
+  const [searchQuery, setSearchQuery] = useState(""); // Applied search filter
+
   const [showAddModal, setShowAddModal] = useState(false);
   const [showViewModal, setShowViewModal] = useState(false);
   const [selectedStudent, setSelectedStudent] = useState(null);
   const [filterOpen, setFilterOpen] = useState(false);
-  const [selectedLevel, setSelectedLevel] = useState(""); // NEW STATE
+  const [selectedLevel, setSelectedLevel] = useState("");
+  const [filterAZ, setFilterAZ] = useState(null);
+  const [filterDepartment, setFilterDepartment] = useState("");
+  const [filterYear, setFilterYear] = useState("");
   const fileInputRef = useRef(null);
+  const filterRef = useRef(null);
   const navigate = useNavigate();
+
+  // Close filter if clicking outside
+  useEffect(() => {
+    function handleClickOutside(e) {
+      if (filterRef.current && !filterRef.current.contains(e.target)) {
+        setFilterOpen(false);
+      }
+    }
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
 
   const handleAddStudent = (e) => {
     e.preventDefault();
@@ -70,6 +91,39 @@ export default function StudentIncidentPage() {
     navigate("/incident", { state: { student } });
   };
 
+  // 🔍 Handle search button click
+  const handleSearch = () => {
+    setSearchQuery(searchTerm.trim().toLowerCase());
+  };
+
+  const filteredStudents = useMemo(() => {
+    let data = [...students];
+
+    // Apply search filter
+    if (searchQuery) {
+      data = data.filter(
+        (s) =>
+          s.name.toLowerCase().includes(searchQuery) ||
+          s.id.toLowerCase().includes(searchQuery) ||
+          s.department.toLowerCase().includes(searchQuery) ||
+          s.year.toLowerCase().includes(searchQuery)
+      );
+    }
+
+    if (filterDepartment) {
+      data = data.filter((s) => s.department === filterDepartment);
+    }
+    if (filterYear) {
+      data = data.filter((s) => s.year === filterYear);
+    }
+    if (filterAZ === "asc") {
+      data.sort((a, b) => a.name.localeCompare(b.name));
+    } else if (filterAZ === "desc") {
+      data.sort((a, b) => b.name.localeCompare(a.name));
+    }
+    return data;
+  }, [students, filterAZ, filterDepartment, filterYear, searchQuery]);
+
   return (
     <div className="dashboard-container">
       {/* Header */}
@@ -85,10 +139,17 @@ export default function StudentIncidentPage() {
       {/* Search + Buttons */}
       <div className="top-bar">
         <div className="search-box">
-          <input type="text" placeholder="Search..." />
-          <button className="search-btn">Search</button>
+          <input
+            type="text"
+            placeholder="Search..."
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+          />
+          <button className="search-btn" onClick={handleSearch}>
+            Search
+          </button>
         </div>
-        <div className="top-buttons">
+        <div className="top-buttons" ref={filterRef}>
           <button className="btn add" onClick={() => setShowAddModal(true)}>
             + Add
           </button>
@@ -114,7 +175,68 @@ export default function StudentIncidentPage() {
             Filter
           </button>
           {filterOpen && (
-            <div className="filter-dropdown">Filter options here...</div>
+            <div className="filter-dropdown">
+              <h3 className="filter-title">Filter</h3>
+              {/* Alphabetical */}
+              <div className="filter-section">
+                <label className="filter-section-title">Alphabetical</label>
+                <div className="filter-checkbox">
+                  <label>
+                    <input
+                      type="checkbox"
+                      checked={filterAZ === "asc"}
+                      onChange={() =>
+                        setFilterAZ(filterAZ === "asc" ? null : "asc")
+                      }
+                    />{" "}
+                    Filter by A–Z
+                  </label>
+                </div>
+                <div className="filter-checkbox">
+                  <label>
+                    <input
+                      type="checkbox"
+                      checked={filterAZ === "desc"}
+                      onChange={() =>
+                        setFilterAZ(filterAZ === "desc" ? null : "desc")
+                      }
+                    />{" "}
+                    Filter by Z–A
+                  </label>
+                </div>
+              </div>
+              {/* Department */}
+              <div className="filter-section">
+                <label className="filter-section-title">Department</label>
+                <select
+                  value={filterDepartment}
+                  onChange={(e) => setFilterDepartment(e.target.value)}
+                >
+                  <option value="">All Departments</option>
+                  <option value="BSIT">BSIT</option>
+                  <option value="BSED">BSED</option>
+                  <option value="BSBA">BSBA</option>
+                </select>
+              </div>
+              {/* Year Level */}
+              <div className="filter-section">
+                <label className="filter-section-title">Year Level</label>
+                <div className="year-radio-group">
+                  {["I", "II", "III", "IV", ""].map((yr, i) => (
+                    <label key={i}>
+                      <input
+                        type="radio"
+                        name="year"
+                        value={yr}
+                        checked={filterYear === yr}
+                        onChange={(e) => setFilterYear(e.target.value)}
+                      />{" "}
+                      {yr || "All"}
+                    </label>
+                  ))}
+                </div>
+              </div>
+            </div>
           )}
         </div>
       </div>
@@ -132,7 +254,7 @@ export default function StudentIncidentPage() {
           </tr>
         </thead>
         <tbody>
-          {students.map((s, idx) => (
+          {filteredStudents.map((s, idx) => (
             <tr key={idx}>
               <td>{s.name}</td>
               <td>{s.id}</td>
@@ -172,59 +294,49 @@ export default function StudentIncidentPage() {
         <div className="modal">
           <div className="modal-content">
             <h3>Add Student</h3>
-            <form onSubmit={handleAddStudent}>
+            <form onSubmit={handleAddStudent} className="add-student-form">
               <label>
-                Name<span style={{ color: "red" }}>*</span>
+                Name<span className="required">*</span>
               </label>
               <input name="name" required />
 
               <label>
-                Email<span style={{ color: "red" }}>*</span>
+                Email<span className="required">*</span>
               </label>
               <input name="email" type="email" required />
 
               {/* Radio Buttons */}
-              <div className="radio-group">
-                <label>
-                  <input
-                    type="radio"
-                    name="level"
-                    value="junior"
-                    checked={selectedLevel === "junior"}
-                    onChange={(e) => setSelectedLevel(e.target.value)}
-                    required
-                  />
-                  Junior High School
-                </label>
-                <label>
-                  <input
-                    type="radio"
-                    name="level"
-                    value="senior"
-                    checked={selectedLevel === "senior"}
-                    onChange={(e) => setSelectedLevel(e.target.value)}
-                  />
-                  Senior High School
-                </label>
-                <label>
-                  <input
-                    type="radio"
-                    name="level"
-                    value="college"
-                    checked={selectedLevel === "college"}
-                    onChange={(e) => setSelectedLevel(e.target.value)}
-                  />
-                  College
-                </label>
+              <div className="radio-group-horizontal">
+                {["junior", "senior", "college"].map((lvl) => (
+                  <label key={lvl} className="radio-option">
+                    <input
+                      type="radio"
+                      name="level"
+                      value={lvl}
+                      checked={selectedLevel === lvl}
+                      onChange={(e) => setSelectedLevel(e.target.value)}
+                      required
+                    />
+                    {lvl === "junior"
+                      ? "Junior High School"
+                      : lvl === "senior"
+                      ? "Senior High School"
+                      : "College"}
+                  </label>
+                ))}
               </div>
 
               {/* Conditional Fields */}
               {selectedLevel === "junior" && (
                 <>
-                  <label>ID<span style={{ color: "red" }}>*</span></label>
+                  <label>
+                    ID<span className="required">*</span>
+                  </label>
                   <input name="id" required />
 
-                  <label>Grade<span style={{ color: "red" }}>*</span></label>
+                  <label>
+                    Grade<span className="required">*</span>
+                  </label>
                   <select name="grade" required>
                     <option value="">Select Grade</option>
                     <option value="7">Grade 7</option>
@@ -233,7 +345,9 @@ export default function StudentIncidentPage() {
                     <option value="10">Grade 10</option>
                   </select>
 
-                  <label>Section<span style={{ color: "red" }}>*</span></label>
+                  <label>
+                    Section<span className="required">*</span>
+                  </label>
                   <select name="section" required>
                     <option value="">Select Section</option>
                     <option value="A">A</option>
@@ -244,41 +358,55 @@ export default function StudentIncidentPage() {
 
               {selectedLevel === "senior" && (
                 <>
-                  <label>ID<span style={{ color: "red" }}>*</span></label>
+                  <label>
+                    ID<span className="required">*</span>
+                  </label>
                   <input name="id" required />
 
-                  <label>Grade<span style={{ color: "red" }}>*</span></label>
+                  <label>
+                    Grade<span className="required">*</span>
+                  </label>
                   <select name="grade" required>
                     <option value="">Select Grade</option>
                     <option value="11">Grade 11</option>
                     <option value="12">Grade 12</option>
                   </select>
 
-                  <label>Section<span style={{ color: "red" }}>*</span></label>
+                  <label>
+                    Section<span className="required">*</span>
+                  </label>
                   <select name="section" required>
                     <option value="">Select Section</option>
                     <option value="A">A</option>
                     <option value="B">B</option>
                   </select>
 
-                  <label>Strand<span style={{ color: "red" }}>*</span></label>
+                  <label>
+                    Strand<span className="required">*</span>
+                  </label>
                   <input name="strand" required />
                 </>
               )}
 
               {selectedLevel === "college" && (
                 <>
-                  <label>ID<span style={{ color: "red" }}>*</span></label>
+                  <label>
+                    ID<span className="required">*</span>
+                  </label>
                   <input name="id" required />
 
-                  <label>Department<span style={{ color: "red" }}>*</span></label>
+                  <label>
+                    Department<span className="required">*</span>
+                  </label>
                   <select name="department" required>
                     <option value="">Select Department</option>
                     <option value="BSIT">BSIT</option>
                     <option value="BSED">BSED</option>
                   </select>
 
-                  <label>Year<span style={{ color: "red" }}>*</span></label>
+                  <label>
+                    Year<span className="required">*</span>
+                  </label>
                   <select name="year" required>
                     <option value="">Select Year</option>
                     <option value="I">I</option>
@@ -289,7 +417,6 @@ export default function StudentIncidentPage() {
                 </>
               )}
 
-              {/* Buttons */}
               <div className="button-row">
                 <button type="button" onClick={() => setShowAddModal(false)}>
                   Cancel
@@ -306,12 +433,23 @@ export default function StudentIncidentPage() {
         <div className="modal">
           <div className="modal-content">
             <h3>Student Details</h3>
-            <p><b>Name:</b> {selectedStudent.name}</p>
-            <p><b>ID:</b> {selectedStudent.id}</p>
-            <p><b>Department:</b> {selectedStudent.department}</p>
-            <p><b>Year:</b> {selectedStudent.year}</p>
+            <p>
+              <b>Name:</b> {selectedStudent.name}
+            </p>
+            <p>
+              <b>ID:</b> {selectedStudent.id}
+            </p>
+            <p>
+              <b>Department:</b> {selectedStudent.department}
+            </p>
+            <p>
+              <b>Year:</b> {selectedStudent.year}
+            </p>
             <div className="modal-actions">
-              <button className="btn close" onClick={() => setShowViewModal(false)}>
+              <button
+                className="btn close"
+                onClick={() => setShowViewModal(false)}
+              >
                 Close
               </button>
             </div>

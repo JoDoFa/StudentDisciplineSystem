@@ -15,7 +15,7 @@ export default function Login({ onLogin }) {
     }
 
     // Call PHP backend for authentication
-    fetch("http://localhost/StudentDisciplineSystem-main/StudentDisciplineSystem-main/backend/login.php", {
+    fetch("http://192.168.0.170/StudentDisciplineSystem-main/StudentDisciplineSystem-main/backend/login.php", {
       method: "POST",
       headers: {
         "Content-Type": "application/json"

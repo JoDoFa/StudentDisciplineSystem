@@ -3,7 +3,7 @@ header("Access-Control-Allow-Origin: *");
 header("Access-Control-Allow-Headers: Content-Type");
 header("Content-Type: application/json");
 
-$servername = "localhost";
+$servername = "192.168.0.170";
 $username = "root"; // default XAMPP MySQL user
 $password = ""; // default password
 $dbname = "student_discipline";
