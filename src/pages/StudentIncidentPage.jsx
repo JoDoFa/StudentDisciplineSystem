@@ -429,33 +429,42 @@ export default function StudentIncidentPage() {
       )}
 
       {/* View Modal */}
+      {/* View Modal */}
       {showViewModal && selectedStudent && (
         <div className="modal">
           <div className="modal-content">
-            <h3>Student Details</h3>
-            <p>
-              <b>Name:</b> {selectedStudent.name}
-            </p>
-            <p>
-              <b>ID:</b> {selectedStudent.id}
-            </p>
-            <p>
-              <b>Department:</b> {selectedStudent.department}
-            </p>
-            <p>
-              <b>Year:</b> {selectedStudent.year}
-            </p>
-            <div className="modal-actions">
+            {/* Header */}
+            <h3>View Student</h3>
+
+            {/* Student Details */}
+            <div className="view-details">
+              <p><b>Name</b> &nbsp;&nbsp; {selectedStudent.name}</p>
+              <p><b>Student ID</b> &nbsp;&nbsp; {selectedStudent.id}</p>
+              <p><b>Department</b> &nbsp;&nbsp; {selectedStudent.department}</p>
+              <p><b>Year</b> &nbsp;&nbsp; {selectedStudent.year}</p>
+              <p><b>Email</b> &nbsp;&nbsp; {selectedStudent.email || "N/A"}</p>
+              <p><b>Status</b> &nbsp;&nbsp; {selectedStudent.status || "Active"}</p>
+            </div>
+
+            {/* Action Buttons */}
+            <div className="modal-actions bottom-right">
               <button
                 className="btn close"
                 onClick={() => setShowViewModal(false)}
               >
                 Close
               </button>
+              <button className="btn edit">
+                Edit
+              </button>
+              <button className="btn delete">
+                Delete
+              </button>
             </div>
           </div>
         </div>
       )}
+
     </div>
   );
 }
